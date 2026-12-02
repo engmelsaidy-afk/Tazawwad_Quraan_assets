@@ -1,0 +1,58 @@
+# Publishes the files of this repository as GitHub releases, which the
+# Tazawwad Quran app downloads after installation:
+#   fonts-v1 : p1.ttf ... p604.ttf  (one Mushaf page font each)
+#   model-v1 : encoder.int8.onnx, decoder.int8.onnx, tokens.txt
+# The encoder is stored in two parts (GitHub refuses files over 100 MB) and is
+# joined here. Every file is checked against fonts.sha256 / model.sha256, the
+# same hashes the app checks after downloading.
+name: Publish releases
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["fonts/**", "model/**", "*.sha256", ".github/workflows/publish.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check that all files are present
+        id: ready
+        run: |
+          fonts=$(ls fonts/p*.ttf 2>/dev/null | wc -l)
+          echo "fonts=$fonts" >> "$GITHUB_OUTPUT"
+          if [ -s model/encoder.int8.onnx.part0 ] && [ -s model/encoder.int8.onnx.part1 ] \
+             && [ -s model/decoder.int8.onnx ] && [ -s model/tokens.txt ]; then
+            echo "model=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish the page fonts (fonts-v1)
+        if: steps.ready.outputs.fonts == '604'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd fonts && sha256sum -c ../fonts.sha256 --quiet)
+          gh release view fonts-v1 >/dev/null 2>&1 || \
+            gh release create fonts-v1 --title "Mushaf page fonts v1" \
+              --notes "QPC V2 page fonts of the Madinah Mushaf (King Fahd Glorious Quran Printing Complex), one per page."
+          gh release upload fonts-v1 fonts/p*.ttf fonts.sha256 --clobber
+
+      - name: Publish the recitation model (model-v1)
+        if: steps.ready.outputs.model == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p out
+          cat model/encoder.int8.onnx.part0 model/encoder.int8.onnx.part1 > out/encoder.int8.onnx
+          cp model/decoder.int8.onnx model/tokens.txt out/
+          (cd out && sha256sum -c ../model.sha256)
+          gh release view model-v1 >/dev/null 2>&1 || \
+            gh release create model-v1 --title "Recitation model v1" \
+              --notes "Offline speech recognition model used for recitation (int8 ONNX)."
+          gh release upload model-v1 out/encoder.int8.onnx out/decoder.int8.onnx out/tokens.txt model.sha256 --clobber
