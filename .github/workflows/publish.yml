@@ -16,6 +16,11 @@ on:
 permissions:
   contents: write
 
+# One run at a time: parallel runs uploading to the same release clash.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -32,22 +37,41 @@ jobs:
             echo "model=yes" >> "$GITHUB_OUTPUT"
           fi
 
+      # Uploads only the files the release does not have yet (a file with the
+      # same name is assumed identical: its hash was checked before upload).
+      - name: Define the upload helper
+        run: |
+          cat > "$RUNNER_TEMP/upload.sh" <<'SH'
+          upload_missing() {
+            tag="$1"; shift
+            have=$(gh release view "$tag" --json assets --jq '.assets[].name')
+            for f in "$@"; do
+              name=$(basename "$f")
+              if ! grep -qx "$name" <<< "$have"; then
+                gh release upload "$tag" "$f" || { sleep 5; gh release upload "$tag" "$f" --clobber; }
+              fi
+            done
+          }
+          SH
+
       - name: Publish the page fonts (fonts-v1)
         if: steps.ready.outputs.fonts == '604'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          source "$RUNNER_TEMP/upload.sh"
           (cd fonts && sha256sum -c ../fonts.sha256 --quiet)
           gh release view fonts-v1 >/dev/null 2>&1 || \
             gh release create fonts-v1 --title "Mushaf page fonts v1" \
               --notes "QPC V2 page fonts of the Madinah Mushaf (King Fahd Glorious Quran Printing Complex), one per page."
-          gh release upload fonts-v1 fonts/p*.ttf fonts.sha256 --clobber
+          upload_missing fonts-v1 fonts/p*.ttf fonts.sha256
 
       - name: Publish the recitation model (model-v1)
-        if: steps.ready.outputs.model == 'yes'
+        if: ${{ !cancelled() && steps.ready.outputs.model == 'yes' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          source "$RUNNER_TEMP/upload.sh"
           mkdir -p out
           cat model/encoder.int8.onnx.part0 model/encoder.int8.onnx.part1 > out/encoder.int8.onnx
           cp model/decoder.int8.onnx model/tokens.txt out/
@@ -55,4 +79,4 @@ jobs:
           gh release view model-v1 >/dev/null 2>&1 || \
             gh release create model-v1 --title "Recitation model v1" \
               --notes "Offline speech recognition model used for recitation (int8 ONNX)."
-          gh release upload model-v1 out/encoder.int8.onnx out/decoder.int8.onnx out/tokens.txt model.sha256 --clobber
+          upload_missing model-v1 out/encoder.int8.onnx out/decoder.int8.onnx out/tokens.txt model.sha256
