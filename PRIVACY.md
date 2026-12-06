@@ -1,6 +1,6 @@
 # سياسة الخصوصية – تطبيق «تزوَّد» (Tazawwad Quran)
 
-آخر تحديث: ٣ ديسمبر ٢٠٢٦
+آخر تحديث: ٦ ديسمبر ٢٠٢٦
 
 تطبيق «تزوَّد» تطبيق لقراءة القرآن الكريم وحفظه وتسميعه. نحرص على ألا نجمع أي بيانات عنك.
 
@@ -21,11 +21,11 @@
 - سجل تشخيص للأعطال على الهاتف (يمكن إيقافه من الإعدادات). لا يُرسل السجل نفسه تلقائياً، ويمكنك أنت فقط حفظه ومشاركته يدوياً إذا أردت الإبلاغ عن مشكلة.
 - الملفات المحمّلة: خطوط صفحات المصحف، ونموذج التسميع، وصوت القرّاء.
 
-تُحذف هذه البيانات كلها عند حذف التطبيق.
+تُحذف هذه البيانات كلها عند حذف التطبيق. إذا كان النسخ الاحتياطي لحساب Google مفعّلاً في هاتفك، يحفظ أندرويد إعدادات التطبيق فقط (القراءة والختمة والمفضلة والتذكير) في نسختك الاحتياطية، ولا تُحفظ الملفات المحمّلة.
 
 ## الاتصال بالإنترنت
 يستخدم التطبيق الإنترنت لتحميل ملفات فقط، دون إرسال أي بيانات شخصية:
-- خطوط صفحات المصحف ونموذج التسميع من GitHub.
+- خطوط صفحات المصحف ونموذج التسميع من GitHub (إذا ثُبّت التطبيق من Google Play فهي داخل التطبيق ولا تُحمَّل).
 - تلاوات القرّاء من موقع everyayah.com، ومن خوادم التلاوات التي تشير إليها بيانات QUL من Tarteel (audio-cdn.tarteel.ai و audio.qurancdn.com و mirrors.quranicaudio.com).
 
 هذه الخدمات قد تسجّل عنوان IP كأي موقع ويب عند طلب الملف، وفق سياساتها الخاصة.
@@ -43,7 +43,7 @@
 
 # Privacy Policy – Tazawwad Quran
 
-Last updated: 3 December 2026
+Last updated: 6 December 2026
 
 Tazawwad Quran collects no personal data. There are no accounts, ads,
 analytics or trackers. Nothing is sent to us or to third parties, except crash
@@ -55,7 +55,8 @@ reports if you allow them.
 - **Stored on your phone only:** reading settings, khatma progress,
   favourites, reminder times, an optional diagnostic log (never sent
   automatically; you may export it yourself), and downloaded files. All are
-  removed when the app is uninstalled.
+  removed when the app is uninstalled. If Google backup is on, Android backs
+  up the app's settings only (not the downloaded files).
 - **Crash reports (optional):** at first start the app asks whether it may
   send crash reports. If you agree, when an error occurs a technical report is
   sent to Google's Firebase Crashlytics: the kind and place of the error, the
@@ -64,7 +65,7 @@ reports if you allow them.
   or other personal data is sent. You can turn this off at any time in More >
   Diagnostics. See the [Firebase privacy information](https://firebase.google.com/support/privacy).
 - **Internet:** used only to download files: page fonts and the recitation
-  model from GitHub, and recitations from everyayah.com and the recitation
+  model from GitHub (inside the app when installed from Google Play), and recitations from everyayah.com and the recitation
   servers listed by Tarteel's QUL data (audio-cdn.tarteel.ai,
   audio.qurancdn.com, mirrors.quranicaudio.com). These services may log your
   IP address like any website.
